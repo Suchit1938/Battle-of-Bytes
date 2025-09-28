@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { 
-  Maximize2, 
-  Minimize2, 
+  Maximize2,  
   Camera, 
   CameraOff,
   ArrowUp,
@@ -111,7 +110,7 @@ export function CameraFeed() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
   const [showControls, setShowControls] = useState(true);
-  const [controlsTimeout, setControlsTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [controlsTimeout, setControlsTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [cameraSettings, setCameraSettings] = useState({
     zoom: 1,
     panX: 0,

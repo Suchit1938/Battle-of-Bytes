@@ -1,9 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { ScrollArea } from './ui/scroll-area';
-import { Mic, MicOff, Send, Bot, User, Minimize2, Maximize2 } from 'lucide-react';
+import { Mic, MicOff, Send, Bot, User, Maximize2 } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -11,6 +7,138 @@ interface Message {
   isUser: boolean;
   timestamp: Date;
 }
+
+// Custom Card Components
+interface CardProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const Card = ({ children, className = '' }: CardProps) => {
+  return (
+    <div className={`rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+interface CardHeaderProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardHeader = ({ children, className = '' }: CardHeaderProps) => {
+  return (
+    <div className={`flex flex-col space-y-1.5 p-6 pb-4 ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+interface CardTitleProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardTitle = ({ children, className = '' }: CardTitleProps) => {
+  return (
+    <h3 className={`text-lg font-semibold leading-none tracking-tight text-gray-900 dark:text-gray-100 ${className}`}>
+      {children}
+    </h3>
+  );
+};
+
+interface CardContentProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardContent = ({ children, className = '' }: CardContentProps) => {
+  return (
+    <div className={`p-6 pt-0 ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+// Custom Button Component
+interface ButtonProps {
+  children: React.ReactNode;
+  variant?: 'default' | 'outline' | 'ghost' | 'secondary';
+  size?: 'sm' | 'md' | 'lg' | 'icon';
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+const Button = ({ children, variant = 'default', size = 'md', onClick, disabled = false, className = '' }: ButtonProps) => {
+  const baseClasses = 'inline-flex items-center justify-center rounded-md font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  
+  const variantClasses = {
+    default: 'bg-blue-600 text-white hover:bg-blue-700 border border-blue-600',
+    outline: 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-700',
+    ghost: 'text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800',
+    secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'
+  };
+  
+  const sizeClasses = {
+    sm: 'h-8 px-3 text-sm',
+    md: 'h-10 px-4 py-2',
+    lg: 'h-12 px-6 py-3 text-lg',
+    icon: 'h-10 w-10'
+  };
+  
+  return (
+    <button 
+      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+};
+
+// Custom Input Component
+interface InputProps {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  type?: string;
+}
+
+const Input = ({ value, onChange, onKeyDown, placeholder = '', disabled = false, className = '', type = 'text' }: InputProps) => {
+  return (
+    <input
+      type={type}
+      value={value}
+      onChange={onChange}
+      onKeyDown={onKeyDown}
+      placeholder={placeholder}
+      disabled={disabled}
+      className={`flex h-10 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-500 dark:placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:ring-offset-gray-950 ${className}`}
+    />
+  );
+};
+
+// Custom ScrollArea Component
+interface ScrollAreaProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const ScrollArea = ({ children, className = '' }: ScrollAreaProps) => {
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <div className="h-full w-full overflow-auto scrollbar-thin scrollbar-track-gray-100 dark:scrollbar-track-gray-800 scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 hover:scrollbar-thumb-gray-400 dark:hover:scrollbar-thumb-gray-500">
+        {children}
+      </div>
+    </div>
+  );
+};
 
 export function ChatAssistant() {
   const [messages, setMessages] = useState<Message[]>([
@@ -25,7 +153,10 @@ export function ChatAssistant() {
   const [isListening, setIsListening] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [windowSize, setWindowSize] = useState({ width: window.innerWidth, height: window.innerHeight });
+  const [windowSize, setWindowSize] = useState({
+  width: typeof window !== "undefined" ? window.innerWidth : 0,
+  height: typeof window !== "undefined" ? window.innerHeight : 0,
+});
   const scrollAreaInnerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
@@ -48,7 +179,6 @@ export function ChatAssistant() {
   // Dynamic sizing based on screen size
   const isMobile = windowSize.width < 768;
   const isTablet = windowSize.width >= 768 && windowSize.width < 1024;
-  const isDesktop = windowSize.width >= 1024;
 
   const generateResponse = (question: string): string => {
     const responses: { [key: string]: string } = {
@@ -241,7 +371,16 @@ export function ChatAssistant() {
         </div>
       </CardHeader>
       
-      <CardContent className={`flex flex-col ${isMinimized ? 'h-0 p-0' : `${isMobile ? 'h-[calc(85vh-5rem)]' : 'h-[calc(100%-5rem)]'}`} transition-all duration-300`}>
+      <CardContent
+  className={`flex flex-col ${
+    isMinimized
+      ? 'h-0 p-0'
+      : isMobile
+      ? 'h-[calc(85vh-5rem)]'
+      : 'h-[calc(100%-5rem)]'
+  } transition-all duration-300`}
+>
+
         <ScrollArea className={`flex-1 ${isMobile ? 'pr-2 mb-3' : 'pr-4 mb-4'}`}>
           <div className={`space-y-3 ${isMobile ? 'py-2' : 'py-4'}`} ref={scrollAreaInnerRef}>
             {messages.map((message) => (
@@ -310,7 +449,7 @@ export function ChatAssistant() {
             size={isMobile ? "sm" : "icon"}
             onClick={toggleVoiceRecognition}
             className={`
-              ${isListening ? 'bg-red-100 text-red-600 border-red-300 hover:bg-red-200' : 'hover:bg-gray-100 dark:hover:bg-gray-700'}
+              ${isListening ? 'bg-red-100 text-red-600 border-red-300 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-600' : 'hover:bg-gray-100 dark:hover:bg-gray-700'}
               ${isMobile ? 'px-3' : ''}
               rounded-xl
               transition-all duration-200
