@@ -1,6 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
 import { 
   Maximize2, 
   Minimize2, 
@@ -17,6 +15,97 @@ import {
   Settings,
   X
 } from 'lucide-react';
+
+// Custom Card Components
+interface CardProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const Card = ({ children, className = '' }: CardProps) => {
+  return (
+    <div className={`rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+interface CardHeaderProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardHeader = ({ children, className = '' }: CardHeaderProps) => {
+  return (
+    <div className={`flex flex-col space-y-1.5 p-6 pb-4 ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+interface CardTitleProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardTitle = ({ children, className = '' }: CardTitleProps) => {
+  return (
+    <h3 className={`text-lg font-semibold leading-none tracking-tight text-gray-900 dark:text-gray-100 ${className}`}>
+      {children}
+    </h3>
+  );
+};
+
+interface CardContentProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+const CardContent = ({ children, className = '' }: CardContentProps) => {
+  return (
+    <div className={`p-6 pt-0 ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+// Custom Button Component
+interface ButtonProps {
+  children: React.ReactNode;
+  variant?: 'default' | 'outline' | 'ghost' | 'secondary';
+  size?: 'sm' | 'md' | 'lg' | 'icon';
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+const Button = ({ children, variant = 'default', size = 'md', onClick, disabled = false, className = '' }: ButtonProps) => {
+  const baseClasses = 'inline-flex items-center justify-center rounded-md font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  
+  const variantClasses = {
+    default: 'bg-blue-600 text-white hover:bg-blue-700 border border-blue-600',
+    outline: 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-700',
+    ghost: 'text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800',
+    secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'
+  };
+  
+  const sizeClasses = {
+    sm: 'h-8 px-3 text-sm',
+    md: 'h-10 px-4 py-2',
+    lg: 'h-12 px-6 py-3 text-lg',
+    icon: 'h-10 w-10'
+  };
+  
+  return (
+    <button 
+      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+};
 
 export function CameraFeed() {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -380,7 +469,7 @@ export function CameraFeed() {
               size="sm" 
               variant="outline"
               onClick={() => handleCameraControl('pan-up')}
-              className="h-12 hover:bg-blue-50 hover:border-blue-300"
+              className="h-12 hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-900/20"
               disabled={!isCameraOn}
             >
               <ArrowUp className="w-4 h-4" />
@@ -391,7 +480,7 @@ export function CameraFeed() {
               size="sm" 
               variant="outline"
               onClick={() => handleCameraControl('pan-left')}
-              className="h-12 hover:bg-blue-50 hover:border-blue-300"
+              className="h-12 hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-900/20"
               disabled={!isCameraOn}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -401,7 +490,7 @@ export function CameraFeed() {
               size="sm" 
               variant="outline"
               onClick={() => handleCameraControl('center')}
-              className="h-12 hover:bg-green-50 hover:border-green-300"
+              className="h-12 hover:bg-green-50 hover:border-green-300 dark:hover:bg-green-900/20"
               disabled={!isCameraOn}
             >
               <Square className="w-4 h-4" />
@@ -411,7 +500,7 @@ export function CameraFeed() {
               size="sm" 
               variant="outline"
               onClick={() => handleCameraControl('pan-right')}
-              className="h-12 hover:bg-blue-50 hover:border-blue-300"
+              className="h-12 hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-900/20"
               disabled={!isCameraOn}
             >
               <ArrowRight className="w-4 h-4" />
@@ -422,7 +511,7 @@ export function CameraFeed() {
               size="sm" 
               variant="outline"
               onClick={() => handleCameraControl('pan-down')}
-              className="h-12 hover:bg-blue-50 hover:border-blue-300"
+              className="h-12 hover:bg-blue-50 hover:border-blue-300 dark:hover:bg-blue-900/20"
               disabled={!isCameraOn}
             >
               <ArrowDown className="w-4 h-4" />
@@ -436,7 +525,7 @@ export function CameraFeed() {
               size="sm"
               variant="outline"
               onClick={() => handleCameraControl('zoom-in')}
-              className="flex items-center gap-2 h-10 hover:bg-purple-50 hover:border-purple-300"
+              className="flex items-center gap-2 h-10 hover:bg-purple-50 hover:border-purple-300 dark:hover:bg-purple-900/20"
               disabled={!isCameraOn}
             >
               <ZoomIn className="w-4 h-4" />
@@ -447,7 +536,7 @@ export function CameraFeed() {
               size="sm"
               variant="outline"
               onClick={() => handleCameraControl('zoom-out')}
-              className="flex items-center gap-2 h-10 hover:bg-purple-50 hover:border-purple-300"
+              className="flex items-center gap-2 h-10 hover:bg-purple-50 hover:border-purple-300 dark:hover:bg-purple-900/20"
               disabled={!isCameraOn}
             >
               <ZoomOut className="w-4 h-4" />
@@ -458,7 +547,7 @@ export function CameraFeed() {
               size="sm"
               variant="outline"
               onClick={() => handleCameraControl('rotate')}
-              className="flex items-center gap-2 h-10 hover:bg-orange-50 hover:border-orange-300"
+              className="flex items-center gap-2 h-10 hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-900/20"
               disabled={!isCameraOn}
             >
               <RotateCw className="w-4 h-4" />
@@ -480,7 +569,7 @@ export function CameraFeed() {
           {/* Camera Status */}
           <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700">
             <span>Status:</span>
-            <span className={`font-medium ${isCameraOn ? 'text-green-600' : 'text-gray-500'}`}>
+            <span className={`font-medium ${isCameraOn ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}`}>
               {isCameraOn ? 'Camera Active' : 'Camera Inactive'}
             </span>
           </div>
