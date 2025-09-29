@@ -1,111 +1,99 @@
 import { useState, useEffect } from 'react';
 import { 
-  Settings, 
-  Wifi, 
-  WifiOff,
+  LogOut, 
+  User, 
+  Activity, 
+  ChevronDown,
+  Shield,
   Battery,
   Thermometer,
   MapPin,
   Gauge,
-  Activity,
+  Wifi,
+  WifiOff,
   AlertTriangle,
-  Sun,
-  Moon
+  CheckCircle,
+  Cpu,
+  HardDrive
 } from 'lucide-react';
+
+interface HeaderBarProps {
+  onLogout: () => void;
+}
 
 interface TelemetryData {
   battery: number;
   temperature: number;
   position: { x: number; y: number };
   speed: number;
+  cpuUsage: number;
+  memoryUsage: number;
   isConnected: boolean;
+  signalStrength: number;
+  systemHealth: 'excellent' | 'good' | 'warning' | 'critical';
 }
 
-// Custom Badge Component
-interface BadgeProps {
-  children: React.ReactNode;
-  variant?: 'default' | 'destructive';
-  className?: string;
-}
-
-const Badge = ({ children, variant = 'default', className = '' }: BadgeProps) => {
-  const baseClasses = 'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium transition-all duration-200';
-  const variantClasses = {
-    default: 'bg-blue-100 text-blue-800 border border-blue-300 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-700',
-    destructive: 'bg-red-100 text-red-800 border border-red-300 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-700'
+// Mini Progress Bar Component
+const MiniProgress = ({ value, className = '', color = 'blue' }: { value: number; className?: string; color?: string }) => {
+  const colorClasses = {
+    blue: 'bg-blue-500',
+    green: 'bg-green-500',
+    yellow: 'bg-yellow-500',
+    red: 'bg-red-500',
+    purple: 'bg-purple-500'
   };
-  
+
   return (
-    <span className={`${baseClasses} ${variantClasses[variant]} ${className}`}>
-      {children}
-    </span>
-  );
-};
-
-// Custom Button Component
-interface ButtonProps {
-  children: React.ReactNode;
-  variant?: 'default' | 'outline' | 'ghost';
-  size?: 'sm' | 'md' | 'icon';
-  onClick?: () => void;
-  className?: string;
-}
-
-const Button = ({ children, variant = 'default', size = 'md', onClick, className = '' }: ButtonProps) => {
-  const baseClasses = 'inline-flex items-center justify-center rounded-md font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-  
-  const variantClasses = {
-    default: 'bg-blue-600 text-white hover:bg-blue-700 border border-blue-600',
-    outline: 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-700',
-    ghost: 'text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800'
-  };
-  
-  const sizeClasses = {
-    sm: 'h-8 px-3 text-sm',
-    md: 'h-10 px-4 py-2',
-    icon: 'h-10 w-10'
-  };
-  
-  return (
-    <button 
-      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-};
-
-// Custom Progress Component
-interface ProgressProps {
-  value: number;
-  className?: string;
-}
-
-const Progress = ({ value, className = '' }: ProgressProps) => {
-  const clampedValue = Math.min(100, Math.max(0, value));
-  
-  return (
-    <div className={`w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden ${className}`}>
+    <div className={`w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 ${className}`}>
       <div 
-        className="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-300 ease-out"
-        style={{ width: `${clampedValue}%` }}
+        className={`h-full rounded-full transition-all duration-300 ${colorClasses[color as keyof typeof colorClasses]}`}
+        style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>
   );
 };
 
-export function HeaderBar() {
+export function HeaderBar({ onLogout }: HeaderBarProps) {
+  // const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [currentUser, setCurrentUser] = useState<string>('');
+  const [userRole, setUserRole] = useState<string>('');
   const [telemetry, setTelemetry] = useState<TelemetryData>({
     battery: 82,
     temperature: 36.5,
     position: { x: 20, y: 45 },
-    speed: 0,
-    isConnected: false
+    speed: 2.3,
+    cpuUsage: 45,
+    memoryUsage: 68,
+    isConnected: true,
+    signalStrength: 85,
+    systemHealth: 'good'
   });
 
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Get current user info from localStorage
+  useEffect(() => {
+    const savedSession = localStorage.getItem('polo_dashboard_session');
+    if (savedSession) {
+      try {
+        const sessionData = JSON.parse(savedSession);
+        setCurrentUser(sessionData.username || 'operator');
+        setUserRole(sessionData.role === 'admin' ? 'Administrator' : 'Operator');
+      } catch (error) {
+        setCurrentUser('operator');
+        setUserRole('Operator');
+      }
+    }
+
+    // Load theme preference
+    const savedTheme = localStorage.getItem('polo_dashboard_theme') as 'light' | 'dark' || 'light';
+    // setTheme(savedTheme);
+    
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
 
   // Simulate real-time telemetry updates
   useEffect(() => {
@@ -114,243 +102,362 @@ export function HeaderBar() {
         setTelemetry(prev => ({
           ...prev,
           battery: Math.max(0, prev.battery - Math.random() * 0.1),
-          temperature: 36.5 + (Math.random() - 0.5) * 2,
+          temperature: 36.5 + (Math.random() - 0.5) * 3,
           position: {
             x: prev.position.x + (Math.random() - 0.5) * 2,
             y: prev.position.y + (Math.random() - 0.5) * 2
           },
-          speed: Math.max(0, prev.speed + (Math.random() - 0.5) * 0.5)
+          speed: Math.max(0, prev.speed + (Math.random() - 0.5) * 0.8),
+          cpuUsage: Math.max(0, Math.min(100, prev.cpuUsage + (Math.random() - 0.5) * 10)),
+          memoryUsage: Math.max(0, Math.min(100, prev.memoryUsage + (Math.random() - 0.5) * 5)),
+          signalStrength: Math.max(0, Math.min(100, prev.signalStrength + (Math.random() - 0.5) * 10)),
+          systemHealth: prev.battery < 20 || prev.temperature > 45 ? 'critical' : 
+                       prev.battery < 40 || prev.temperature > 40 ? 'warning' : 
+                       prev.cpuUsage > 80 ? 'warning' : 'good'
         }));
       }
-    }, 2000);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [telemetry.isConnected]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (isSettingsOpen) {
-        const target = event.target as Element;
-        if (!target.closest('.settings-dropdown')) {
-          setIsSettingsOpen(false);
-        }
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isSettingsOpen]);
-
-  // Apply theme to document
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [theme]);
-
-  const getBatteryColor = (level: number) => {
-    if (level > 50) return 'text-green-600 bg-green-50 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-700';
-    if (level > 20) return 'text-yellow-600 bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-700';
-    return 'text-red-600 bg-red-50 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-700';
-  };
-
-  const getTemperatureColor = (temp: number) => {
-    if (temp > 40) return 'text-red-600 bg-red-50 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-700';
-    if (temp > 35) return 'text-yellow-600 bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-700';
-    return 'text-blue-600 bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-700';
-  };
-
-  const getSpeedColor = (speed: number) => {
-    if (speed > 3) return 'text-red-600 bg-red-50 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-700';
-    if (speed > 1) return 'text-orange-600 bg-orange-50 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-700';
-    return 'text-purple-600 bg-purple-50 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-700';
-  };
+  // const handleThemeToggle = () => {
+  //   const newTheme = theme === 'light' ? 'dark' : 'light';
+  //   setTheme(newTheme);
+  //   localStorage.setItem('polo_dashboard_theme', newTheme);
+    
+  //   if (newTheme === 'dark') {
+  //     document.documentElement.classList.add('dark');
+  //   } else {
+  //     document.documentElement.classList.remove('dark');
+  //   }
+  // };
 
   const handleConnectionToggle = () => {
     setTelemetry(prev => ({
       ...prev,
       isConnected: !prev.isConnected,
-      speed: !prev.isConnected ? Math.random() * 2 : 0
+      speed: !prev.isConnected ? Math.random() * 2 : 0,
+      signalStrength: !prev.isConnected ? Math.max(50, Math.random() * 50 + 50) : 0
     }));
   };
 
-  const handleThemeToggle = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
-    setIsSettingsOpen(false);
+  const handleLogout = () => {
+    // Clear stored authentication data
+    localStorage.removeItem('polo_dashboard_auth');
+    localStorage.removeItem('polo_dashboard_user_role');
+    localStorage.removeItem('polo_dashboard_session');
+    setShowUserMenu(false);
+    onLogout();
+  };
+
+  const getBatteryColor = (level: number) => {
+    if (level > 50) return 'green';
+    if (level > 20) return 'yellow';
+    return 'red';
+  };
+
+  const getSystemHealthColor = (health: string) => {
+    switch (health) {
+      case 'excellent': return 'text-green-600 dark:text-green-400';
+      case 'good': return 'text-green-500 dark:text-green-400';
+      case 'warning': return 'text-yellow-500 dark:text-yellow-400';
+      case 'critical': return 'text-red-500 dark:text-red-400';
+      default: return 'text-gray-500 dark:text-gray-400';
+    }
+  };
+
+  const getSystemHealthIcon = (health: string) => {
+    switch (health) {
+      case 'excellent':
+      case 'good':
+        return <CheckCircle className="w-4 h-4" />;
+      case 'warning':
+      case 'critical':
+        return <AlertTriangle className="w-4 h-4" />;
+      default:
+        return <Activity className="w-4 h-4" />;
+    }
   };
 
   return (
-    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between p-4 bg-gradient-to-r from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
-      {/* Title and Connection Status */}
-      <div className="flex items-center gap-4 mb-4 lg:mb-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
-            <Activity className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              POLO Dashboard
-            </h1>
-          </div>
-        </div>
-        
-        <Badge 
-          variant={telemetry.isConnected ? "default" : "destructive"}
-          className={`flex items-center gap-2 px-3 py-1.5 ${
-            telemetry.isConnected 
-              ? 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700' 
-              : 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-700'
-          }`}
-        >
-          {telemetry.isConnected ? <Wifi className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
-          {telemetry.isConnected ? "Connected" : "Disconnected"}
-        </Badge>
-      </div>
-
-      {/* Telemetry Data */}
-      <div className="flex flex-wrap items-center gap-3 lg:gap-4 mb-4 lg:mb-0">
-        {/* Battery */}
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-md ${getBatteryColor(telemetry.battery)}`}>
-          <Battery className="w-4 h-4" />
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Battery</span>
-            <div className="flex items-center gap-2">
-              <Progress 
-                value={telemetry.battery} 
-                className="h-1.5 w-12" 
-              />
-              <span className="text-xs font-semibold">{telemetry.battery.toFixed(0)}%</span>
+    <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+      <div className="flex items-center justify-between px-4 py-3">
+        {/* Left Section - Logo & Title */}
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+              <Activity className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                POLO Dashboard
+              </h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Robotics Control System
+              </p>
             </div>
           </div>
-          {telemetry.battery < 20 && <AlertTriangle className="w-3 h-3 animate-pulse" />}
         </div>
 
-        {/* Temperature */}
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-md ${getTemperatureColor(telemetry.temperature)}`}>
-          <Thermometer className="w-4 h-4" />
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Temp</span>
-            <span className="text-sm font-semibold">{telemetry.temperature.toFixed(1)}°C</span>
+        {/* Center Section - Telemetry Data */}
+        <div className="hidden lg:flex items-center space-x-6">
+          {/* Connection Status with Toggle Button */}
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={handleConnectionToggle}
+              className={`flex items-center space-x-2 px-3 py-2 rounded-lg border-2 transition-all duration-200 ${
+                telemetry.isConnected 
+                  ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100 dark:bg-green-900/20 dark:border-green-700 dark:text-green-400 dark:hover:bg-green-900/30' 
+                  : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100 dark:bg-red-900/20 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/30'
+              }`}
+              title={telemetry.isConnected ? 'Click to disconnect' : 'Click to connect'}
+            >
+              <div className="flex items-center space-x-2">
+                {telemetry.isConnected ? (
+                  <div className="relative">
+                    <Wifi className="w-5 h-5" strokeWidth={2} />
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <WifiOff className="w-5 h-5" strokeWidth={2} />
+                  </div>
+                )}
+                <div className="flex flex-col items-start">
+                  <span className="text-sm font-semibold">
+                    {telemetry.isConnected ? 'Connected' : 'Disconnected'}
+                  </span>
+                  {telemetry.isConnected && (
+                    <span className="text-xs opacity-75">
+                      
+                    </span>
+                  )}
+                </div>
+              </div>
+            </button>
           </div>
-          {telemetry.temperature > 40 && <AlertTriangle className="w-3 h-3 animate-pulse" />}
-        </div>
 
-        {/* Position */}
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-green-50 text-green-600 border-green-200 transition-all duration-200 hover:shadow-md hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-900/30">
-          <MapPin className="w-4 h-4" />
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Position</span>
-            <span className="text-sm font-semibold">
+          {/* Battery */}
+          <div className="flex items-center space-x-2">
+            <Battery className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <div className="flex flex-col">
+              <div className="flex items-center space-x-2">
+                <MiniProgress value={telemetry.battery} color={getBatteryColor(telemetry.battery)} className="w-8" />
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                  {telemetry.battery.toFixed(0)}%
+                </span>
+              </div>
+            </div>
+            {telemetry.battery < 20 && <AlertTriangle className="w-3 h-3 text-red-500 animate-pulse" strokeWidth={2} />}
+          </div>
+
+          {/* Temperature */}
+          <div className="flex items-center space-x-2">
+            <Thermometer className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+              {telemetry.temperature.toFixed(1)}°C
+            </span>
+            {telemetry.temperature > 45 && <AlertTriangle className="w-3 h-3 text-red-500 animate-pulse" strokeWidth={2} />}
+          </div>
+
+          {/* Position */}
+          <div className="flex items-center space-x-2">
+            <MapPin className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
               {telemetry.position.x.toFixed(0)}, {telemetry.position.y.toFixed(0)}
             </span>
           </div>
-        </div>
 
-        {/* Speed */}
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-md ${getSpeedColor(telemetry.speed)}`}>
-          <Gauge className="w-4 h-4" />
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Speed</span>
-            <span className="text-sm font-semibold">{telemetry.speed.toFixed(1)} m/s</span>
+          {/* Speed */}
+          <div className="flex items-center space-x-2">
+            <Gauge className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+              {telemetry.speed.toFixed(1)} m/s
+            </span>
           </div>
-        </div>
 
-        {/* System Status */}
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-200 hover:shadow-md ${
-          telemetry.isConnected 
-            ? 'bg-green-50 text-green-600 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-700' 
-            : 'bg-gray-50 text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600'
-        }`}>
-          <div className={`w-2 h-2 rounded-full ${
-            telemetry.isConnected ? 'bg-green-400 animate-pulse' : 'bg-gray-400'
-          }`} />
-          <div className="flex flex-col">
-            <span className="text-xs font-medium">Status</span>
-            <span className="text-sm font-semibold">
-              {telemetry.isConnected ? 'Active' : 'Standby'}
+          {/* CPU Usage */}
+          <div className="flex items-center space-x-2">
+            <Cpu className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <div className="flex items-center space-x-1">
+              <MiniProgress value={telemetry.cpuUsage} color={telemetry.cpuUsage > 80 ? 'red' : telemetry.cpuUsage > 60 ? 'yellow' : 'green'} className="w-8" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                {telemetry.cpuUsage.toFixed(0)}%
+              </span>
+            </div>
+          </div>
+
+          {/* Memory Usage */}
+          <div className="flex items-center space-x-2">
+            <HardDrive className="w-4 h-4 text-gray-500 dark:text-gray-400" strokeWidth={2} />
+            <div className="flex items-center space-x-1">
+              <MiniProgress value={telemetry.memoryUsage} color={telemetry.memoryUsage > 80 ? 'red' : telemetry.memoryUsage > 60 ? 'yellow' : 'purple'} className="w-8" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                {telemetry.memoryUsage.toFixed(0)}%
+              </span>
+            </div>
+          </div>
+
+          {/* System Health */}
+          <div className={`flex items-center space-x-2 px-2 py-1 rounded-md bg-gray-50 dark:bg-gray-700/50`}>
+            <div className={getSystemHealthColor(telemetry.systemHealth)}>
+              {getSystemHealthIcon(telemetry.systemHealth)}
+            </div>
+            <span className={`text-xs font-medium capitalize ${getSystemHealthColor(telemetry.systemHealth)}`}>
+              {telemetry.systemHealth}
             </span>
           </div>
         </div>
-      </div>
-      
-      {/* Action Buttons */}
-      <div className="flex items-center gap-2 relative">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleConnectionToggle}
-          className={`transition-all duration-200 ${
-            telemetry.isConnected 
-              ? 'hover:bg-red-50 hover:text-red-600 hover:border-red-300 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-600' 
-              : 'hover:bg-green-50 hover:text-green-600 hover:border-green-300 dark:hover:bg-green-900/20 dark:hover:text-green-400 dark:hover:border-green-600'
-          }`}
-        >
-          {telemetry.isConnected ? "Disconnect" : "Connect"}
-        </Button>
-        
-        {/* Settings Dropdown */}
-        <div className="relative settings-dropdown">
-          <Button 
-            variant="ghost" 
-            size="icon"
-            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            className={`hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 ${
-              isSettingsOpen ? 'bg-gray-100 dark:bg-gray-800' : ''
-            }`}
-          >
-            <Settings className={`w-4 h-4 transition-transform duration-200 ${
-              isSettingsOpen ? 'rotate-45' : ''
-            }`} />
-          </Button>
 
-          {/* Dropdown Menu */}
-          {isSettingsOpen && (
-            <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 transform opacity-100 scale-100 transition-all duration-200 animate-in slide-in-from-top-2">
-              <div className="p-2">
-                <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-gray-700 mb-2">
-                  Appearance
-                </div>
-                
-                <button
-                  onClick={handleThemeToggle}
-                  className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md transition-all duration-200"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`p-1.5 rounded-full transition-all duration-200 ${
-                      theme === 'light' 
-                        ? 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400' 
-                        : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                    }`}>
-                      {theme === 'light' ? (
-                        <Sun className="w-4 h-4" />
-                      ) : (
-                        <Moon className="w-4 h-4" />
-                      )}
-                    </div>
-                    <span className="font-medium">
-                      {theme === 'light' ? 'Light Mode' : 'Dark Mode'}
-                    </span>
-                  </div>
-                  
-                  {/* Toggle Switch */}
-                  <div className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 ${
-                    theme === 'dark' ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-600'
-                  }`}>
-                    <span
-                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform duration-200 ${
-                        theme === 'dark' ? 'translate-x-5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </div>
-                </button>
+        {/* Right Section - Controls */}
+        <div className="flex items-center space-x-3">
+          {/* Theme Toggle */}
+          {/* <button
+            onClick={handleThemeToggle}
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+            title="Toggle theme"
+          >
+            {theme === 'light' ? (
+              <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
+            ) : (
+              <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
+            )}
+          </button> */}
+
+          {/* Notifications */}
+          {/* <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 relative">
+            <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
+            {(telemetry.battery < 20 || telemetry.temperature > 45) && (
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center">
+                <span className="text-xs text-white font-medium">
+                  {(telemetry.battery < 20 ? 1 : 0) + (telemetry.temperature > 45 ? 1 : 0)}
+                </span>
               </div>
-            </div>
-          )}
+            )}
+          </button> */}
+
+          {/* User Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+            >
+              <div className="flex items-center space-x-2">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                  userRole === 'Administrator' ? 'bg-gradient-to-br from-purple-500 to-pink-600' : 'bg-gradient-to-br from-blue-500 to-indigo-600'
+                }`}>
+                  {userRole === 'Administrator' ? (
+                    <Shield className="w-4 h-4 text-white" strokeWidth={2} />
+                  ) : (
+                    <User className="w-4 h-4 text-white" strokeWidth={2} />
+                  )}
+                </div>
+                <div className="hidden sm:block text-left">
+                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
+                    {currentUser}
+                  </div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                    {userRole}
+                  </div>
+                </div>
+              </div>
+              <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${showUserMenu ? 'rotate-180' : ''}`} strokeWidth={2} />
+            </button>
+
+            {/* User Dropdown Menu */}
+            {showUserMenu && (
+              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
+                <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+                    
+                    <div>
+                      <div className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
+                        {currentUser}
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        {userRole}
+                      </div>
+                    </div>
+                  
+                </div>
+
+                {/* <div className="py-1">
+                  <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-3">
+                    <User className="w-4 h-4" strokeWidth={2} />
+                    <span>Profile</span>
+                  </button>
+                  <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-3">
+                    <Settings className="w-4 h-4" strokeWidth={2} />
+                    <span>Settings</span>
+                  </button>
+                </div> */}
+
+                <div className="border-t border-gray-200 dark:border-gray-700 py-1">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center space-x-3 transition-colors duration-200"
+                  >
+                    <LogOut className="w-4 h-4" strokeWidth={2} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Mobile Telemetry Bar */}
+      <div className="lg:hidden px-4 pb-3 border-t border-gray-100 dark:border-gray-700">
+        <div className="flex items-center justify-between mb-2">
+          <button
+            onClick={handleConnectionToggle}
+            className={`flex items-center space-x-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
+              telemetry.isConnected 
+                ? 'bg-green-100 text-green-700 border border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-700' 
+                : 'bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-700'
+            }`}
+          >
+            {telemetry.isConnected ? (
+              <Wifi className="w-4 h-4" strokeWidth={2} />
+            ) : (
+              <WifiOff className="w-4 h-4" strokeWidth={2} />
+            )}
+            <span>{telemetry.isConnected ? 'Connected' : 'Disconnected'}</span>
+          </button>
+          
+          <div className={`flex items-center space-x-2 px-2 py-1 rounded-md text-xs ${getSystemHealthColor(telemetry.systemHealth)}`}>
+            {getSystemHealthIcon(telemetry.systemHealth)}
+            <span className="capitalize">{telemetry.systemHealth}</span>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-4 gap-4 text-xs">
+          <div className="flex items-center space-x-1">
+            <Battery className="w-3 h-3 text-gray-500" strokeWidth={2} />
+            <span className="text-gray-600 dark:text-gray-300">{telemetry.battery.toFixed(0)}%</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Thermometer className="w-3 h-3 text-gray-500" strokeWidth={2} />
+            <span className="text-gray-600 dark:text-gray-300">{telemetry.temperature.toFixed(1)}°C</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Gauge className="w-3 h-3 text-gray-500" strokeWidth={2} />
+            <span className="text-gray-600 dark:text-gray-300">{telemetry.speed.toFixed(1)} m/s</span>
+          </div>
+          <div className="flex items-center space-x-1">
+            <Cpu className="w-3 h-3 text-gray-500" strokeWidth={2} />
+            <span className="text-gray-600 dark:text-gray-300">{telemetry.cpuUsage.toFixed(0)}%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Click outside to close menu */}
+      {showUserMenu && (
+        <div 
+          className="fixed inset-0 z-40" 
+          onClick={() => setShowUserMenu(false)}
+        />
+      )}
+    </header>
   );
 }

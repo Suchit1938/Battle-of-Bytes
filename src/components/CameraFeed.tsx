@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { 
-  Maximize2,  
   Camera, 
   CameraOff,
   ArrowUp,
@@ -12,7 +11,6 @@ import {
   ZoomIn,
   ZoomOut,
   Settings,
-  X
 } from 'lucide-react';
 
 // Custom Card Components
@@ -107,10 +105,7 @@ const Button = ({ children, variant = 'default', size = 'md', onClick, disabled 
 };
 
 export function CameraFeed() {
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
-  const [showControls, setShowControls] = useState(true);
-  const [controlsTimeout, setControlsTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [cameraSettings, setCameraSettings] = useState({
     zoom: 1,
     panX: 0,
@@ -139,48 +134,6 @@ export function CameraFeed() {
       }
     }
   }, [isCameraOn]);
-
-  // Handle mouse movement to show/hide controls in fullscreen
-  useEffect(() => {
-    if (!isFullscreen) return;
-
-    const handleMouseMove = () => {
-      setShowControls(true);
-      
-      if (controlsTimeout) {
-        clearTimeout(controlsTimeout);
-      }
-      
-      const timeout = setTimeout(() => {
-        setShowControls(false);
-      }, 3000); // Hide after 3 seconds of inactivity
-      
-      setControlsTimeout(timeout);
-    };
-
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsFullscreen(false);
-      }
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('keydown', handleKeyPress);
-    
-    // Initial timeout
-    handleMouseMove();
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('keydown', handleKeyPress);
-      if (controlsTimeout) clearTimeout(controlsTimeout);
-    };
-  }, [isFullscreen, controlsTimeout]);
-
-  const toggleFullscreen = () => {
-    setIsFullscreen(!isFullscreen);
-    setShowControls(true);
-  };
 
   const toggleCamera = () => {
     setIsCameraOn(!isCameraOn);
@@ -217,194 +170,6 @@ export function CameraFeed() {
     transform: `scale(${cameraSettings.zoom}) translate(${cameraSettings.panX}px, ${cameraSettings.panY}px) rotate(${cameraSettings.rotation}deg)`
   };
 
-  // Fullscreen Controls Component
-  const FullscreenControls = () => (
-    <div 
-      className={`fixed inset-0 z-50 transition-opacity duration-300 ${
-        showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
-      }`}
-    >
-      {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/70 to-transparent p-4">
-        <div className="flex items-center justify-between text-white">
-          <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5" />
-            <span className="font-medium">Camera Feed - Fullscreen</span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleFullscreen}
-            className="text-white hover:bg-white/20"
-          >
-            <X className="w-5 h-5" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Camera Info Overlay */}
-      {isCameraOn && (
-        <div className="absolute top-16 left-4 bg-black/70 text-white px-3 py-2 rounded-lg text-sm font-mono">
-          Zoom: {cameraSettings.zoom.toFixed(1)}x | 
-          Pan: {cameraSettings.panX}, {cameraSettings.panY} | 
-          Rot: {cameraSettings.rotation}°
-        </div>
-      )}
-
-      {/* Bottom Controls Panel */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
-        <div className="max-w-4xl mx-auto space-y-4">
-          {/* Quick Controls */}
-          <div className="flex justify-center gap-4">
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={toggleCamera}
-              className="text-white hover:bg-white/20 h-12 px-6"
-            >
-              {isCameraOn ? <CameraOff className="w-5 h-5 mr-2" /> : <Camera className="w-5 h-5 mr-2" />}
-              {isCameraOn ? 'Turn Off' : 'Turn On'}
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => handleCameraControl('center')}
-              className="text-white hover:bg-white/20 h-12 px-6"
-              disabled={!isCameraOn}
-            >
-              <Square className="w-5 h-5 mr-2" />
-              Reset
-            </Button>
-          </div>
-
-          {/* Pan Controls */}
-          <div className="flex justify-center">
-            <div className="grid grid-cols-3 gap-3">
-              <div></div>
-              <Button 
-                variant="ghost"
-                size="lg"
-                onClick={() => handleCameraControl('pan-up')}
-                className="text-white hover:bg-white/20 h-12 w-12"
-                disabled={!isCameraOn}
-              >
-                <ArrowUp className="w-5 h-5" />
-              </Button>
-              <div></div>
-              
-              <Button 
-                variant="ghost"
-                size="lg"
-                onClick={() => handleCameraControl('pan-left')}
-                className="text-white hover:bg-white/20 h-12 w-12"
-                disabled={!isCameraOn}
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-              
-              <Button 
-                variant="ghost"
-                size="lg"
-                onClick={() => handleCameraControl('center')}
-                className="text-white hover:bg-white/20 h-12 w-12"
-                disabled={!isCameraOn}
-              >
-                <Square className="w-5 h-5" />
-              </Button>
-              
-              <Button 
-                variant="ghost"
-                size="lg"
-                onClick={() => handleCameraControl('pan-right')}
-                className="text-white hover:bg-white/20 h-12 w-12"
-                disabled={!isCameraOn}
-              >
-                <ArrowRight className="w-5 h-5" />
-              </Button>
-              
-              <div></div>
-              <Button 
-                variant="ghost"
-                size="lg"
-                onClick={() => handleCameraControl('pan-down')}
-                className="text-white hover:bg-white/20 h-12 w-12"
-                disabled={!isCameraOn}
-              >
-                <ArrowDown className="w-5 h-5" />
-              </Button>
-              <div></div>
-            </div>
-          </div>
-
-          {/* Zoom and Rotation Controls */}
-          <div className="flex justify-center gap-4">
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => handleCameraControl('zoom-out')}
-              className="text-white hover:bg-white/20 h-12 px-4"
-              disabled={!isCameraOn}
-            >
-              <ZoomOut className="w-5 h-5 mr-2" />
-              Zoom Out
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => handleCameraControl('zoom-in')}
-              className="text-white hover:bg-white/20 h-12 px-4"
-              disabled={!isCameraOn}
-            >
-              <ZoomIn className="w-5 h-5 mr-2" />
-              Zoom In
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => handleCameraControl('rotate')}
-              className="text-white hover:bg-white/20 h-12 px-4"
-              disabled={!isCameraOn}
-            >
-              <RotateCw className="w-5 h-5 mr-2" />
-              Rotate
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  if (isFullscreen) {
-    return (
-      <div className="fixed inset-0 z-40 bg-black flex items-center justify-center">
-        {/* Fullscreen Video */}
-        <div className="relative w-full h-full flex items-center justify-center">
-          {isCameraOn ? (
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="max-w-full max-h-full object-contain transition-transform duration-200"
-              style={videoStyle}
-            />
-          ) : (
-            <div className="text-center text-gray-400">
-              <Camera className="w-24 h-24 mx-auto mb-6 opacity-50" />
-              <p className="text-2xl font-medium mb-2">Camera feed not available</p>
-              <p className="text-lg opacity-75">Move mouse to show controls</p>
-            </div>
-          )}
-        </div>
-        
-        <FullscreenControls />
-      </div>
-    );
-  }
-
   return (
     <Card className="h-full dashboard-card">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -415,9 +180,6 @@ export function CameraFeed() {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={toggleCamera}>
             {isCameraOn ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
-          </Button>
-          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-            <Maximize2 className="w-4 h-4" />
           </Button>
         </div>
       </CardHeader>
