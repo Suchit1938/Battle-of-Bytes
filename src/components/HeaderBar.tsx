@@ -14,7 +14,9 @@ import {
   AlertTriangle,
   CheckCircle,
   Cpu,
-  HardDrive
+  HardDrive,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 interface HeaderBarProps {
@@ -54,7 +56,7 @@ const MiniProgress = ({ value, className = '', color = 'blue' }: { value: number
 };
 
 export function HeaderBar({ onLogout }: HeaderBarProps) {
-  // const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [currentUser, setCurrentUser] = useState<string>('');
   const [userRole, setUserRole] = useState<string>('');
@@ -70,7 +72,7 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
     systemHealth: 'good'
   });
 
-  // Get current user info from localStorage
+  // Get current user info from localStorage and initialize theme
   useEffect(() => {
     const savedSession = localStorage.getItem('polo_dashboard_session');
     if (savedSession) {
@@ -86,7 +88,7 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
 
     // Load theme preference
     const savedTheme = localStorage.getItem('polo_dashboard_theme') as 'light' | 'dark' || 'light';
-    // setTheme(savedTheme);
+    setTheme(savedTheme);
     
     if (savedTheme === 'dark') {
       document.documentElement.classList.add('dark');
@@ -121,17 +123,17 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
     return () => clearInterval(interval);
   }, [telemetry.isConnected]);
 
-  // const handleThemeToggle = () => {
-  //   const newTheme = theme === 'light' ? 'dark' : 'light';
-  //   setTheme(newTheme);
-  //   localStorage.setItem('polo_dashboard_theme', newTheme);
+  const handleThemeToggle = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('polo_dashboard_theme', newTheme);
     
-  //   if (newTheme === 'dark') {
-  //     document.documentElement.classList.add('dark');
-  //   } else {
-  //     document.documentElement.classList.remove('dark');
-  //   }
-  // };
+    if (newTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   const handleConnectionToggle = () => {
     setTelemetry(prev => ({
@@ -229,7 +231,7 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
                   </span>
                   {telemetry.isConnected && (
                     <span className="text-xs opacity-75">
-                      
+                      Signal: {telemetry.signalStrength.toFixed(0)}%
                     </span>
                   )}
                 </div>
@@ -311,30 +313,20 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
 
         {/* Right Section - Controls */}
         <div className="flex items-center space-x-3">
-          {/* Theme Toggle */}
-          {/* <button
+          {/* Theme Toggle Button */}
+          <button
             onClick={handleThemeToggle}
-            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
-            title="Toggle theme"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 group"
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
-            {theme === 'light' ? (
-              <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
-            ) : (
-              <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
-            )}
-          </button> */}
-
-          {/* Notifications */}
-          {/* <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 relative">
-            <Bell className="w-5 h-5 text-gray-600 dark:text-gray-300" strokeWidth={2} />
-            {(telemetry.battery < 20 || telemetry.temperature > 45) && (
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center">
-                <span className="text-xs text-white font-medium">
-                  {(telemetry.battery < 20 ? 1 : 0) + (telemetry.temperature > 45 ? 1 : 0)}
-                </span>
-              </div>
-            )}
-          </button> */}
+            <div className="relative">
+              {theme === 'light' ? (
+                <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-200" strokeWidth={2} />
+              ) : (
+                <Sun className="w-5 h-5 text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors duration-200" strokeWidth={2} />
+              )}
+            </div>
+          </button>
 
           {/* User Menu */}
           <div className="relative">
@@ -368,28 +360,30 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
             {showUserMenu && (
               <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
                 <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                    
-                    <div>
-                      <div className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
-                        {currentUser}
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {userRole}
-                      </div>
+                  <div>
+                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100 capitalize">
+                      {currentUser}
                     </div>
-                  
+                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                      {userRole}
+                    </div>
+                  </div>
                 </div>
 
-                {/* <div className="py-1">
-                  <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-3">
-                    <User className="w-4 h-4" strokeWidth={2} />
-                    <span>Profile</span>
+                {/* Theme Toggle in Menu */}
+                <div className="py-1">
+                  <button
+                    onClick={handleThemeToggle}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-3 transition-colors duration-200"
+                  >
+                    {theme === 'light' ? (
+                      <Moon className="w-4 h-4" strokeWidth={2} />
+                    ) : (
+                      <Sun className="w-4 h-4" strokeWidth={2} />
+                    )}
+                    <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
                   </button>
-                  <button className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center space-x-3">
-                    <Settings className="w-4 h-4" strokeWidth={2} />
-                    <span>Settings</span>
-                  </button>
-                </div> */}
+                </div>
 
                 <div className="border-t border-gray-200 dark:border-gray-700 py-1">
                   <button
@@ -425,9 +419,24 @@ export function HeaderBar({ onLogout }: HeaderBarProps) {
             <span>{telemetry.isConnected ? 'Connected' : 'Disconnected'}</span>
           </button>
           
-          <div className={`flex items-center space-x-2 px-2 py-1 rounded-md text-xs ${getSystemHealthColor(telemetry.systemHealth)}`}>
-            {getSystemHealthIcon(telemetry.systemHealth)}
-            <span className="capitalize">{telemetry.systemHealth}</span>
+          {/* Mobile Theme Toggle */}
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={handleThemeToggle}
+              className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            >
+              {theme === 'light' ? (
+                <Moon className="w-4 h-4 text-gray-600 dark:text-gray-300" strokeWidth={2} />
+              ) : (
+                <Sun className="w-4 h-4 text-gray-600 dark:text-gray-300" strokeWidth={2} />
+              )}
+            </button>
+            
+            <div className={`flex items-center space-x-2 px-2 py-1 rounded-md text-xs ${getSystemHealthColor(telemetry.systemHealth)}`}>
+              {getSystemHealthIcon(telemetry.systemHealth)}
+              <span className="capitalize">{telemetry.systemHealth}</span>
+            </div>
           </div>
         </div>
         
