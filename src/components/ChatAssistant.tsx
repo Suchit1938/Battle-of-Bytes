@@ -166,7 +166,7 @@ export function ChatAssistant() {
     },
   ]);
   const [inputText, setInputText] = useState('');
-  const [isListening, setIsListening] = useState(false);
+  // const [isListening, setIsListening] = useState(false); // COMMENTED OUT (voice recognition state) [web:3]
   const [isLoading, setIsLoading] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [windowSize, setWindowSize] = useState({
@@ -174,7 +174,7 @@ export function ChatAssistant() {
     height: typeof window !== 'undefined' ? window.innerHeight : 0,
   });
   const scrollAreaInnerRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
+  // const recognitionRef = useRef<any>(null); // COMMENTED OUT (voice recognition ref) [web:3]
 
   // Track window size
   useEffect(() => {
@@ -242,33 +242,33 @@ export function ChatAssistant() {
     }
   };
 
-  const toggleVoiceRecognition = () => {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition =
-        (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-      if (!recognitionRef.current) {
-        recognitionRef.current = new SpeechRecognition();
-      }
-      const recognition = recognitionRef.current;
-
-      if (!isListening) {
-        recognition.start();
-        setIsListening(true);
-        recognition.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          setInputText(transcript);
-          setIsListening(false);
-        };
-        recognition.onerror = () => setIsListening(false);
-        recognition.onend = () => setIsListening(false);
-      } else {
-        recognition.stop();
-        setIsListening(false);
-      }
-    } else {
-      alert('Speech recognition not supported in this browser.');
-    }
-  };
+  // const toggleVoiceRecognition = () => {                          // COMMENTED OUT (entire voice toggle) [web:3]
+  //   if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  //     const SpeechRecognition =
+  //       (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+  //     if (!recognitionRef.current) {
+  //       recognitionRef.current = new SpeechRecognition();
+  //     }
+  //     const recognition = recognitionRef.current;
+  //
+  //     if (!isListening) {
+  //       recognition.start();
+  //       setIsListening(true);
+  //       recognition.onresult = (event: any) => {
+  //         const transcript = event.results[0][0].transcript;
+  //         setInputText(transcript);
+  //         setIsListening(false);
+  //       };
+  //       recognition.onerror = () => setIsListening(false);
+  //       recognition.onend = () => setIsListening(false);
+  //     } else {
+  //       recognition.stop();
+  //       setIsListening(false);
+  //     }
+  //   } else {
+  //     alert('Speech recognition not supported in this browser.');
+  //   }
+  // };
 
   // Styles
   const containerClasses = `
@@ -389,7 +389,8 @@ export function ChatAssistant() {
             className="flex-1 rounded-xl"
           />
 
-          <Button
+          {/* Mic button hidden/disabled since voice recognition is commented out [web:3] */}
+          {/* <Button
             variant="outline"
             size="icon"
             onClick={toggleVoiceRecognition}
@@ -401,7 +402,17 @@ export function ChatAssistant() {
             }`}
           >
             {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          </Button>
+          </Button> */}
+
+          {/* Optional: keep a disabled placeholder button to preserve layout */}
+          {/* <Button
+            variant="outline"
+            size="icon"
+            disabled
+            className="rounded-xl border-2 opacity-40 pointer-events-none"
+          >
+            <Mic className="w-4 h-4" />
+          </Button> */}
 
           <Button
             onClick={handleSendMessage}
