@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Mic, MicOff, Send, Bot, User, Maximize2 } from 'lucide-react';
+import {  Send, Bot, User, Maximize2 } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -123,38 +123,38 @@ const Input = ({
 );
 
 // ✅ ScrollArea
-const ScrollArea = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div
-    className={`h-full w-full overflow-auto ${className}`}
-    style={{ scrollbarWidth: 'thin', scrollbarColor: '#CBD5E1 #F1F5F9' }}
-  >
-    <style jsx>{`
-      div::-webkit-scrollbar {
-        width: 6px;
-      }
-      div::-webkit-scrollbar-track {
-        background: #f1f5f9;
-      }
-      div::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 3px;
-      }
-      div::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-      }
-      .dark div::-webkit-scrollbar-track {
-        background: #1f2937;
-      }
-      .dark div::-webkit-scrollbar-thumb {
-        background: #4b5563;
-      }
-      .dark div::-webkit-scrollbar-thumb:hover {
-        background: #6b7280;
-      }
-    `}</style>
-    {children}
-  </div>
-);
+// const ScrollArea = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+//   <div
+//     className={`h-full w-full overflow-auto ${className}`}
+//     style={{ scrollbarWidth: 'thin', scrollbarColor: '#CBD5E1 #F1F5F9' }}
+//   >
+//     <style >{`
+//       div::-webkit-scrollbar {
+//         width: 6px;
+//       }
+//       div::-webkit-scrollbar-track {
+//         background: #f1f5f9;
+//       }
+//       div::-webkit-scrollbar-thumb {
+//         background: #cbd5e1;
+//         border-radius: 3px;
+//       }
+//       div::-webkit-scrollbar-thumb:hover {
+//         background: #94a3b8;
+//       }
+//       .dark div::-webkit-scrollbar-track {
+//         background: #1f2937;
+//       }
+//       .dark div::-webkit-scrollbar-thumb {
+//         background: #4b5563;
+//       }
+//       .dark div::-webkit-scrollbar-thumb:hover {
+//         background: #6b7280;
+//       }
+//     `}</style>
+//     {children}
+//   </div>
+// );
 
 export function ChatAssistant() {
   const [messages, setMessages] = useState<Message[]>([
